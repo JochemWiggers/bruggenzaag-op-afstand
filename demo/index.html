@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bruggenzaag — probeer het zelf</title>
+<meta name="description" content="Ontwerp een profiel en kijk hoe de bruggenzaag van Steen & Ambacht het in natuursteen zaagt. Demo, niet verbonden met de zaag.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#F7F3EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F3EC; --panel: #FFFFFF; --panel-border: #E4DCC9; --panel-raised: #F1EAD9;
+    --donker: #2B2723; --accent: #E8934A; --accent-dark: #B5603A; --text: #2B2723; --muted: #7A7366;
+    --steen: #D9D2C3; --steen-rand: #8C8577; --lucht: #FFFFFF;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141210; --panel: #1E1B18; --panel-border: #3A342D; --panel-raised: #2B2723;
+      --donker: #0E0C0B; --text: #EDE5D6; --muted: #A39A8B; --accent-dark: #E8934A;
+      --steen: #6E665A; --steen-rand: #A39A8B; --lucht: #1E1B18; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 2px solid var(--accent); margin-bottom: 16px; }
+  .logo { display: flex; align-items: flex-end; gap: 3px; height: 26px; flex: none; }
+  .logo span { width: 5px; background: var(--accent-dark); border-radius: 1px 1px 0 0; }
+  .logo span:nth-child(odd) { height: 14px; } .logo span:nth-child(even) { height: 22px; }
+  h1 { font-family: var(--serif); font-size: 22px; margin: 0; line-height: 1.1; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .intro { font-size: 15px; line-height: 1.55; margin: 0 0 14px; }
+  .kaart { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .kaart h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { font: inherit; font-size: 14px; font-weight: 500; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--panel-border);
+          background: var(--panel-raised); color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .chip svg { width: 42px; height: 24px; flex: none; }
+  .chip[aria-pressed="true"] { border: 2px solid var(--accent-dark); background: var(--panel); }
+  .scherm { background: var(--donker); border-radius: 12px; padding: 10px; margin-bottom: 14px; }
+  .scherm canvas { display: block; width: 100%; }
+  #boven { height: 54px; margin-bottom: 6px; }
+  #doorsnede { height: 230px; }
+  .onderschrift { color: #CFC6B4; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px 0; }
+  .knoppen { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .knop { font: inherit; font-size: 16px; font-weight: 600; padding: 14px 10px; border-radius: 999px; border: 1px solid var(--panel-border);
+          background: var(--panel-raised); color: var(--text); cursor: pointer; min-height: 52px; }
+  .knop.hoofd { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .knop:active { transform: scale(0.98); }
+  .cijfers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .cijfer { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; padding: 10px; }
+  .cijfer .l { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .cijfer .w { font-size: 18px; font-weight: 600; color: var(--accent-dark); margin-top: 2px; }
+  .regel { margin-bottom: 12px; }
+  .regel:last-child { margin-bottom: 0; }
+  .regel label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .regel label b { font-weight: 600; color: var(--accent-dark); }
+  input[type=range] { width: 100%; accent-color: var(--accent-dark); height: 28px; }
+  .uitleg p { font-size: 14px; line-height: 1.55; margin: 0 0 8px; }
+  .uitleg p:last-child { margin-bottom: 0; }
+  footer { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; margin-top: 18px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div><h1>Steen &amp; Ambacht</h1><div class="sub">De bruggenzaag — probeer het zelf</div></div>
+  </header>
+
+  <p class="intro">Kies een profiel, stel de maten in en druk op <b>Start</b>. Je ziet hoe de bruggenzaag het profiel gang voor gang in de steen zaagt.</p>
+
+  <section class="kaart" aria-labelledby="kopProfiel">
+    <h2 id="kopProfiel">1. Kies een profiel</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="scherm" aria-label="Animatie van de zaag">
+    <canvas id="boven" aria-label="Bovenaanzicht: de tafel met de steen rijdt onder het zaagblad door"></canvas>
+    <canvas id="doorsnede" aria-label="Doorsnede van de steen met het profiel"></canvas>
+    <div class="onderschrift"><span id="fase">Klaar om te starten</span><span id="maat"></span></div>
+  </div>
+
+  <div class="knoppen">
+    <button class="knop hoofd" id="btnStart">Start</button>
+    <button class="knop" id="btnSnel" aria-label="Snelheid">1×</button>
+    <button class="knop" id="btnOpnieuw">Opnieuw</button>
+  </div>
+
+  <div class="cijfers">
+    <div class="cijfer"><div class="l">Zaagposities</div><div class="w" id="cPos">–</div></div>
+    <div class="cijfer"><div class="l">Gangen in totaal</div><div class="w" id="cGang">–</div></div>
+    <div class="cijfer"><div class="l">Echte zaagtijd (ongeveer)</div><div class="w" id="cTijd">–</div></div>
+  </div>
+
+  <section class="kaart" aria-labelledby="kopMaten">
+    <h2 id="kopMaten">2. Stel de maten in</h2>
+    <div class="regel"><label for="rB">Breedte van het profiel <b><span id="vB"></span> mm</b></label><input type="range" id="rB" min="60" max="220" step="10" value="120"></div>
+    <div class="regel"><label for="rD">Diepte van het profiel <b><span id="vD"></span> mm</b></label><input type="range" id="rD" min="10" max="60" step="5" value="40"></div>
+    <div class="regel"><label for="rZ">Dikte van het zaagblad <b><span id="vZ"></span> mm</b></label><input type="range" id="rZ" min="3" max="10" step="1" value="4"></div>
+    <div class="regel"><label for="rG">Dieper per gang <b><span id="vG"></span> mm</b></label><input type="range" id="rG" min="2" max="10" step="1" value="5"></div>
+  </section>
+
+  <section class="kaart uitleg" aria-labelledby="kopHoe">
+    <h2 id="kopHoe">Zo werkt het</h2>
+    <p>De steen ligt op een tafel die onder het zaagblad heen en weer rijdt. Bij elke gang zakt het blad een paar millimeter dieper. Is de juiste diepte bereikt, dan schuift het blad één bladdikte op naar de volgende positie.</p>
+    <p>Zo ontstaat het profiel als een reeks fijne trapjes. Hoe dunner het blad, hoe gladder het profiel, maar hoe langer het duurt. De besturing rekent alle posities en diepten zelf uit uit een tekening (DXF) van de klant, en zaagt alleen op de heenweg, zodat de steen stevig op de tafel gedrukt blijft.</p>
+  </section>
+
+  <footer>Dit is een demonstratie op je eigen telefoon — hij is niet verbonden met de zaag.<br>Steen &amp; Ambacht · natuursteen restauratie</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // ---- profielen: diepte als fractie (0 = bovenkant, 1 = diepst) over de breedte u = 0..1 (van links naar de rand)
+  const PROFIELEN = [
+    { id: 'ojief', naam: 'Ojief', f: u => u < 0.08 ? 0 : u > 0.92 ? 1 : (1 - Math.cos(Math.PI * (u - 0.08) / 0.84)) / 2 },
+    { id: 'kraal', naam: 'Kraal en hol', f: u => {
+        if (u < 0.3) { const t = (u - 0.15) / 0.15; return 0.4 * (1 - Math.sqrt(Math.max(0, 1 - t * t))); }
+        const t = (u - 0.3) / 0.7; return 0.4 + 0.6 * (1 - Math.sqrt(Math.max(0, 1 - t * t))); } },
+    { id: 'dorpel', naam: 'Dorpel', f: u => u < 0.7 ? 0.5 * u / 0.7 : 1 },
+    { id: 'golf', naam: 'Golfrand', f: u => (1 - Math.cos(2 * Math.PI * 2 * u)) / 2 * 0.9 }
+  ];
+  const MARGE = 40;          // vlak stuk steen links van het profiel (mm)
+  const DIKTE_EXTRA = 45;    // steen onder het diepste punt (mm)
+  const SEC_PER_GANG = 40;   // echte tafelrit heen en terug, ongeveer
+
+  const $ = id => document.getElementById(id);
+  const st = { profiel: PROFIELEN[0], B: 120, D: 40, Z: 4, G: 5, plan: null, stap: 0, t: 0, loopt: false, snel: 1, klaar: false, laatst: 0 };
+
+  // ---- profielkeuze (met mini-tekening)
+  function miniPad(p) {
+    let d = 'M0 24 L0 4';
+    for (let i = 0; i <= 40; i++) { const u = i / 40; d += ' L' + (4 + u * 38).toFixed(1) + ' ' + (4 + p.f(u) * 16).toFixed(1); }
+    return d + ' L42 24 Z';
+  }
+  PROFIELEN.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.innerHTML = '<svg viewBox="0 0 42 24" aria-hidden="true"><path d="' + miniPad(p) + '" fill="var(--steen)" stroke="var(--steen-rand)" stroke-width="1"/></svg>' + p.naam;
+    b.onclick = () => { st.profiel = p; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b ? 'true' : 'false')); herbereken(); };
+    $('chips').appendChild(b);
+  });
+
+  // ---- plan: zaagposities van rechts naar links, per positie de gangen
+  function herbereken() {
+    st.B = +$('rB').value; st.D = +$('rD').value; st.Z = +$('rZ').value; st.G = +$('rG').value;
+    $('vB').textContent = st.B; $('vD').textContent = st.D; $('vZ').textContent = st.Z; $('vG').textContent = st.G;
+    const S = MARGE + st.B, posities = [];
+    for (let x1 = S; x1 > MARGE + 0.01; x1 -= st.Z) {
+      const x0 = Math.max(MARGE, x1 - st.Z);
+      let diep = Infinity;   // het blad mag nergens onder het profiel komen: ondiepste punt onder het blad
+      for (let k = 0; k <= 12; k++) { const x = x0 + (x1 - x0) * k / 12; diep = Math.min(diep, st.D * st.profiel.f((x - MARGE) / st.B)); }
+      posities.push({ x0, x1, diep: Math.max(0, diep), nu: 0 });
+    }
+    const stappen = [];
+    posities.forEach((p, i) => {
+      const n = Math.ceil(p.diep / st.G - 1e-6);
+      for (let g = 1; g <= n; g++) stappen.push({ pos: i, diep: Math.min(p.diep, g * st.G), gang: g, gangen: n });
+    });
+    st.plan = { S, T: st.D + DIKTE_EXTRA, posities, stappen };
+    st.stap = 0; st.t = 0; st.loopt = false; st.klaar = false;
+    $('btnStart').textContent = 'Start';
+    $('cPos').textContent = posities.length;
+    $('cGang').textContent = stappen.length;
+    const min = Math.round(stappen.length * SEC_PER_GANG / 60);
+    $('cTijd').textContent = min >= 60 ? Math.floor(min / 60) + ' u ' + (min % 60) + ' m' : min + ' min';
+    $('maat').textContent = st.B + ' × ' + st.D + ' mm';
+    $('fase').textContent = 'Klaar om te starten';
+    teken();
+  }
+
+  // ---- tekenen
+  function kleur(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function maakCanvas(c) {
+    const r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+    const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return { g, w, h };
+  }
+  function huidig() { const s = st.plan.stappen[Math.min(st.stap, st.plan.stappen.length - 1)]; return s; }
+
+  function teken() {
+    if (!st.plan) return;
+    const P = st.plan;
+    // doorsnede
+    const { g, w, h } = maakCanvas($('doorsnede'));
+    g.clearRect(0, 0, w, h);
+    const boven = 46, schaal = Math.min((w - 16) / P.S, (h - boven - 22) / P.T), ox = (w - P.S * schaal) / 2;
+    const X = x => ox + x * schaal, Y = y => boven + y * schaal;
+    g.fillStyle = '#CFC6B4'; g.font = '11px Poppins, sans-serif';
+    // de steen zoals hij nu is (bovenkant volgt de sneden)
+    const op = P.posities.slice().sort((a, b) => a.x0 - b.x0);
+    g.beginPath(); g.moveTo(X(0), Y(P.T)); g.lineTo(X(0), Y(0)); g.lineTo(X(MARGE), Y(0));
+    op.forEach(p => { g.lineTo(X(p.x0), Y(p.nu)); g.lineTo(X(p.x1), Y(p.nu)); });
+    g.lineTo(X(P.S), Y(P.T)); g.closePath();
+    g.fillStyle = kleur('--steen'); g.strokeStyle = kleur('--steen-rand'); g.lineWidth = 1.5; g.lineJoin = 'miter';
+    g.fill(); g.stroke();
+    // tafel
+    g.fillStyle = '#5A524A'; g.fillRect(X(0) - 6, Y(P.T), P.S * schaal + 12, 6);
+    // gewenste vorm (stippellijn)
+    g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#E8934A'; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 200; i++) { const u = i / 200, x = MARGE + u * st.B, y = st.D * st.profiel.f(u); if (i) g.lineTo(X(x), Y(y)); else g.moveTo(X(MARGE), Y(0)), g.lineTo(X(x), Y(y)); }
+    g.stroke(); g.restore();
+    // zaagblad
+    if (P.stappen.length) {
+      const s = huidig(), p = P.posities[s.pos];
+      let diep = p.nu, bx = p.x0;
+      if (st.loopt || (st.stap > 0 && !st.klaar)) {
+        const vorig = s.gang > 1 ? Math.min(p.diep, (s.gang - 1) * st.G) : 0;
+        diep = vorig + (s.diep - vorig) * Math.min(1, st.t * 2);
+      }
+      if (st.klaar) { bx = P.posities[P.posities.length - 1].x0; diep = -6; }
+      const bw = Math.max(2, st.Z * schaal);
+      g.fillStyle = '#4A433B'; g.fillRect(X(0) - 6, 6, P.S * schaal + 12, 8);               // de brug
+      g.fillStyle = '#8C8577'; g.fillRect(X(bx) + bw / 2 - 5, 14, 10, 14);                  // zaagkop
+      g.fillStyle = '#E8934A'; g.fillRect(X(bx), 28, bw, Y(Math.max(diep, 0)) - 28 + (diep < 0 ? diep * schaal : 0));
+      if (st.loopt && !st.klaar) {   // water
+        g.fillStyle = 'rgba(120,180,230,0.55)';
+        for (let k = 0; k < 4; k++) g.fillRect(X(bx) - 4 - k * 3, Y(Math.max(diep, 0)) - 10 + ((performance.now() / 40 + k * 7) % 12), 2, 4);
+      }
+    }
+    // maatlijn
+    g.strokeStyle = '#8C8577'; g.lineWidth = 1; g.beginPath();
+    g.moveTo(X(MARGE), h - 8); g.lineTo(X(P.S), h - 8); g.moveTo(X(MARGE), h - 12); g.lineTo(X(MARGE), h - 4); g.moveTo(X(P.S), h - 12); g.lineTo(X(P.S), h - 4); g.stroke();
+
+    // bovenaanzicht: tafel met steen rijdt onder het blad door
+    const b2 = maakCanvas($('boven')), q = b2.g, W2 = b2.w, H2 = b2.h;
+    q.clearRect(0, 0, W2, H2);
+    const lengte = W2 * 0.55, midden = W2 / 2;
+    let verschuif = 0;
+    if (st.loopt && !st.klaar) {   // heen (zagen) en terug
+      const t = st.t; const heen = t < 0.5 ? t / 0.5 : 1 - (t - 0.5) / 0.5;
+      verschuif = (heen - 0.5) * (W2 * 0.75);
+    }
+    const tx = midden - lengte / 2 + verschuif;
+    q.fillStyle = '#5A524A'; q.fillRect(tx - 8, 10, lengte + 16, H2 - 20);
+    q.fillStyle = kleur('--steen'); q.fillRect(tx, 16, lengte, H2 - 32);
+    q.fillStyle = '#E8934A'; q.fillRect(midden - 1.5, 4, 3, H2 - 8);
+    q.fillStyle = '#CFC6B4'; q.font = '11px Poppins, sans-serif';
+    q.fillText(st.loopt && !st.klaar ? (st.t < 0.5 ? 'heen: zagen →' : '← terug') : 'bovenaanzicht', 6, 12);
+  }
+
+  // ---- animatie
+  const GANG_MS = 900;
+  function loop(nu) {
+    if (!st.loopt) return;
+    const dt = Math.min(100, nu - (st.laatst || nu)); st.laatst = nu;
+    st.t += dt * st.snel / GANG_MS;
+    const P = st.plan;
+    while (st.t >= 1 && st.loopt) {
+      const s = P.stappen[st.stap]; P.posities[s.pos].nu = s.diep;
+      st.t -= 1; st.stap++;
+      if (st.stap >= P.stappen.length) { st.loopt = false; st.klaar = true; st.t = 0;
+        $('fase').textContent = 'Klaar! Het profiel is gezaagd.'; $('btnStart').textContent = 'Nog een keer'; }
+    }
+    if (st.loopt) {
+      const s = P.stappen[st.stap];
+      if (st.t >= 0.25) P.posities[s.pos].nu = Math.max(P.posities[s.pos].nu, (s.gang - 1) * st.G + (s.diep - (s.gang - 1) * st.G) * Math.min(1, (st.t - 0.25) * 4));
+      $('fase').textContent = 'Positie ' + (s.pos + 1) + ' van ' + P.posities.length + ' · gang ' + s.gang + ' van ' + s.gangen;
+    }
+    teken();
+    if (st.loopt) requestAnimationFrame(loop);
+  }
+  $('btnStart').onclick = () => {
+    if (st.klaar) { herbereken(); }
+    if (!st.plan.stappen.length) return;
+    st.loopt = !st.loopt;
+    $('btnStart').textContent = st.loopt ? 'Pauze' : 'Verder';
+    if (st.loopt) { st.laatst = 0; requestAnimationFrame(loop); } else { $('fase').textContent = 'Gepauzeerd'; teken(); }
+  };
+  $('btnSnel').onclick = () => { st.snel = st.snel === 1 ? 4 : st.snel === 4 ? 12 : 1; $('btnSnel').textContent = st.snel + '×'; };
+  $('btnOpnieuw').onclick = herbereken;
+  ['rB', 'rD', 'rZ', 'rG'].forEach(id => $(id).addEventListener('input', herbereken));
+  window.addEventListener('resize', teken);
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', teken);
+  herbereken();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(teken);
+})();
+</script>
+</body>
+</html>
