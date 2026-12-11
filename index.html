@@ -286,12 +286,13 @@
     el('path', { d: pad, fill: 'var(--steen)', stroke: 'var(--steen-rand)' }, svg);
     el('line', { x1: 4, x2: B - 4, y1: Y(0), y2: Y(0), stroke: 'var(--tafel)', 'stroke-width': 2 }, svg);
     var x = parseFloat(b.v['X']), h = parseFloat(String(b.v['Hoogte'] || '').replace(',', '.'));
-    if (!klaar && !isNaN(x) && !isNaN(h) && x >= x0 && x <= x1) {
+    if (!klaar && !isNaN(x) && !isNaN(h)) {
+      x = Math.max(x0, Math.min(x1, x));   // 16.30: buiten de steen (aanloop, tafel terug) aan de rand tekenen
       el('line', { x1: X(x), x2: X(x), y1: m, y2: Y(0), stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
       el('circle', { cx: X(x), cy: Y(Math.min(h, top * 1.06)), r: 6, fill: 'var(--accent)' }, svg);
     }
     $('tekening').replaceChildren(svg);
-    $('legenda').innerHTML = '<span><i style="background:var(--steen)"></i>eindvorm van deze stap</span><span><i style="background:var(--accent)"></i>blad bij het laatste bericht</span>';
+    $('legenda').innerHTML = '<span><i style="background:var(--steen)"></i>pad van deze gang</span><span><i style="background:var(--accent)"></i>blad bij het laatste bericht</span>';
     return { opSchaal: false, n: pts.length };
   }
   function tekenZagen(b, klaar) {
@@ -362,7 +363,8 @@
       }
       $('tekenKop').textContent = 'Doorsnede' + (doorsnede && doorsnede.v['Doorsnede'] ? ' — ' + doorsnede.v['Doorsnede'] : '');
     } else if (soort === 'frees3d') {   // 16.29
-      if (doorsnede && doorsnede.v['Soort'] === 'frees3d') r = tekenFrees3d(doorsnede, b, klaar);
+      if (b.v['Punten']) r = tekenFrees3d(b, b, klaar);   // 16.30: pad van de gang die hij nu zaagt
+      else if (doorsnede && doorsnede.v['Soort'] === 'frees3d') r = tekenFrees3d(doorsnede, b, klaar);
       $('tekenKop').textContent = 'Frezen 3D' + (doorsnede && doorsnede.v['Doorsnede'] ? ' — ' + doorsnede.v['Doorsnede'] : '');
       if (r) onder = [b.v['Nu'], b.v['Afwijking'] ? 'afwijking ' + b.v['Afwijking'] : ''].filter(Boolean).join(' · ');
     } else if (soort === 'frezen') {
