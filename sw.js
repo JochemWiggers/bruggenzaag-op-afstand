@@ -1,6 +1,6 @@
 // Bruggenzaag op afstand — maakt de pagina installeerbaar als app en laat hem ook zonder
 // netwerk openen. Alleen de eigen bestanden; berichten van ntfy gaan nooit via de cache.
-const CACHE = 'bruggenzaag-v1';
+const CACHE = 'bruggenzaag-v2';
 const BESTANDEN = ['./', './index.html', './icoon-192.png', './icoon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BESTANDEN)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

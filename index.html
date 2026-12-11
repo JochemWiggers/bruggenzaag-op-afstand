@@ -196,6 +196,7 @@
     var t = b.titel.replace(/^NOODSTOP\s*·\s*/, '');
     if (/^CAD/.test(t)) return 'cad';
     if (/^Profiel/.test(t)) return 'profiel';
+    if (/^Frezen 3D/.test(t)) return 'frees3d';
     if (/^Frezen/.test(t)) return 'frezen';
     if (/^Snijlijst/.test(t)) return 'snijlijst';
     return 'zagen';
@@ -272,6 +273,27 @@
     return { opSchaal: opSchaal, n: n, posities: parseInt(v['Posities'], 10) || n };
   }
 
+  // 16.29: Frezen 3D — eindvorm (Doorsnede-bericht, Soort frees3d) met de plek van het blad (X, Hoogte)
+  function tekenFrees3d(d, b, klaar) {
+    var pts = String(d.v['Punten'] || '').split(';').map(function (q) { var a = q.split(','); return { x: parseFloat(a[0]), h: parseFloat(a[1]) }; }).filter(function (q) { return !isNaN(q.x) && !isNaN(q.h); });
+    if (pts.length < 2) return false;
+    var x0 = pts[0].x, x1 = pts[pts.length - 1].x, top = parseFloat(d.v['Bovenkant']) || Math.max.apply(null, pts.map(function (q) { return q.h; }));
+    var B = 560, H = 150, m = 14, sx = (B - 2 * m) / Math.max(1, x1 - x0), sy = H / Math.max(1, top * 1.08);
+    var X = function (x) { return m + (x - x0) * sx; }, Y = function (h) { return m + H - h * sy; };
+    var svg = el('svg', { viewBox: '0 0 ' + B + ' ' + (H + 2 * m), role: 'img', 'aria-label': 'Doorsnede van de vorm met de plek van het blad' });
+    el('rect', { x: m, y: Y(top), width: B - 2 * m, height: top * sy, fill: 'none', stroke: 'var(--steen-rand)', 'stroke-dasharray': '3 4' }, svg);
+    var pad = 'M' + X(x0) + ' ' + Y(0) + pts.map(function (q) { return ' L' + X(q.x).toFixed(1) + ' ' + Y(q.h).toFixed(1); }).join('') + ' L' + X(x1) + ' ' + Y(0) + ' Z';
+    el('path', { d: pad, fill: 'var(--steen)', stroke: 'var(--steen-rand)' }, svg);
+    el('line', { x1: 4, x2: B - 4, y1: Y(0), y2: Y(0), stroke: 'var(--tafel)', 'stroke-width': 2 }, svg);
+    var x = parseFloat(b.v['X']), h = parseFloat(String(b.v['Hoogte'] || '').replace(',', '.'));
+    if (!klaar && !isNaN(x) && !isNaN(h) && x >= x0 && x <= x1) {
+      el('line', { x1: X(x), x2: X(x), y1: m, y2: Y(0), stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+      el('circle', { cx: X(x), cy: Y(Math.min(h, top * 1.06)), r: 6, fill: 'var(--accent)' }, svg);
+    }
+    $('tekening').replaceChildren(svg);
+    $('legenda').innerHTML = '<span><i style="background:var(--steen)"></i>eindvorm van deze stap</span><span><i style="background:var(--accent)"></i>blad bij het laatste bericht</span>';
+    return { opSchaal: false, n: pts.length };
+  }
   function tekenZagen(b, klaar) {
     var st = b.v['Stand'] || '';
     var pos = getal(/positie (\d+)/, st), N = getal(/positie \d+ van (\d+)/, st);
@@ -339,6 +361,10 @@
         }
       }
       $('tekenKop').textContent = 'Doorsnede' + (doorsnede && doorsnede.v['Doorsnede'] ? ' — ' + doorsnede.v['Doorsnede'] : '');
+    } else if (soort === 'frees3d') {   // 16.29
+      if (doorsnede && doorsnede.v['Soort'] === 'frees3d') r = tekenFrees3d(doorsnede, b, klaar);
+      $('tekenKop').textContent = 'Frezen 3D' + (doorsnede && doorsnede.v['Doorsnede'] ? ' — ' + doorsnede.v['Doorsnede'] : '');
+      if (r) onder = [b.v['Nu'], b.v['Afwijking'] ? 'afwijking ' + b.v['Afwijking'] : ''].filter(Boolean).join(' · ');
     } else if (soort === 'frezen') {
       r = tekenFrezen(b, klaar); $('tekenKop').textContent = 'Frezen — lagen en banen';
     } else {
